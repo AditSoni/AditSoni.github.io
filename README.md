@@ -1,8 +1,7 @@
-# Daily digests
+# aditsoni.github.io
 
-AI, tech, money, jobs and startup ideas. Newest first.
+Personal site, served by GitHub Pages at https://aditsoni.github.io/
 
-
-## December 2026
-
-- [Thu 10 Dec](2026/12/2026-12-10.md)
+- `index.html`: homepage
+- `digest/`: daily digest reader (search, archive, filters). Digests are in `digest/YYYY/MM/`,
+  pushed automatically by my n8n + local LLM setup.

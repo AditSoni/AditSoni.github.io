@@ -3,20 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Daily digest</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <title>Adit Soni</title>
+  <meta name="description" content="Adit Soni: notes, projects and a daily digest of AI, tech and startup news.">
+  <link rel="stylesheet" href="digest/assets/style.css">
+  <style>
+    main { padding-top: 48px; }
+    .hero h1 { font-size: 2.2rem; margin: 0 0 4px; }
+    .hero p { color: var(--muted); margin: 0 0 16px; font-size: 1.1rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+    .card { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px;
+            text-decoration: none; color: var(--fg); margin: 12px 0; }
+    .card:hover { border-color: var(--accent); }
+    .card .kicker { font-size: 14px; color: var(--muted); }
+    .card h3 { margin: 4px 0 8px; }
+    .card ul { margin: 0; }
+    footer { color: var(--muted); font-size: 14px; margin-top: 48px; }
+  </style>
 </head>
 <body>
-  <header>
-    <a href="#/" class="brand">Daily digest</a>
-    <form id="search" role="search">
-      <input id="q" type="search" placeholder="Search all digests  ( / )" autocomplete="off">
-    </form>
-    <a href="#/archive" class="link">Archive</a>
-  </header>
-  <div id="filters" aria-label="Filter sections"></div>
-  <main id="main"><p class="empty">Loading…</p></main>
-  <script src="assets/app.js"></script>
+  <main>
+    <section class="hero">
+      <h1>Adit Soni</h1>
+      <div class="links">
+        <a class="btn" href="https://github.com/AditSoni">GitHub</a>
+        <a class="btn" href="digest/">Daily digest</a>
+      </div>
+    </section>
+
+    <h2>Daily digest</h2>
+    <p class="muted">A morning briefing on AI, tech, where money is moving, in-demand skills and startup ideas,
+      generated on my own machine with local models and Claude.</p>
+    <a class="card" id="latest" href="digest/">
+      <div class="kicker">Latest</div>
+      <h3>Open the digest →</h3>
+    </a>
+
+    <footer>Built with plain HTML on GitHub Pages.</footer>
+  </main>
+  <script>
+    // Show the latest digest's "Where the money is moving" headlines on the card.
+    fetch('digest/digests.json', { cache: 'no-cache' }).then(r => r.json()).then(({ digests }) => {
+      const d = digests && digests[0]; if (!d) return;
+      const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const big = d.sections.find(s => /big picture/i.test(s.name));
+      const heads = big ? [...big.md.matchAll(/^\s*[-*]\s+\*\*([^*]+)\*\*/gm)].slice(0, 3).map(m => m[1].replace(/:$/, '')) : [];
+      const day = new Date(d.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+      const card = document.getElementById('latest');
+      card.href = 'digest/#/' + d.date;
+      card.innerHTML = `<div class="kicker">Latest · ${esc(day)}</div><h3>Where the money is moving</h3>` +
+        (heads.length ? '<ul>' + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : '<p>Open the digest →</p>');
+    }).catch(() => {});
+  </script>
 </body>
 </html>
