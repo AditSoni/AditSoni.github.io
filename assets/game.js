@@ -1,7 +1,7 @@
-// Aim trainer: shoot robbers, never civilians. Desktop (mouse) only. Start from the top bar or /#play.
+// Aim trainer: shoot robbers, never civilians. Mouse or touch. Start from the top bar or /#play.
 (function () {
   'use strict';
-  if (!matchMedia('(pointer: fine)').matches || innerWidth < 800) return;
+  const TOUCH = !matchMedia('(pointer: fine)').matches;   // phones/tablets: bigger targets, a bit more time
 
   const BEST_KEY = 'aim.best';
   const svg = (body, color) =>
@@ -60,20 +60,22 @@
   // difficulty ramps with score
   const level = () => Math.min(12, Math.floor(st.score / 1200));
   const spawnEvery = () => Math.max(380, 900 - level() * 45);
-  const lifeMs = () => Math.max(700, 1700 - level() * 85);
+  const lifeMs = () => Math.max(700, 1700 - level() * 85) * (TOUCH ? 1.2 : 1);
   const civChance = () => Math.min(0.32, 0.16 + level() * 0.015);
 
   function spawn() {
     if (!st.running) return;
     const civ = Math.random() < civChance();
-    const size = 34 + Math.random() * 14 - level();
+    const size = (TOUCH ? 46 : 34) + Math.random() * 14 - level() * (TOUCH ? 0.5 : 1);
     const el = document.createElement('button');
     el.className = 'aim-target ' + (civ ? 'civ' : 'rob');
     el.innerHTML = (civ ? CIVILIAN : ROBBER) + (civ ? '<span class="aim-tag">HOSTAGE</span>' : '');
     el.style.width = size + 'px';
     el.style.height = size * 1.2 + 'px';
-    el.style.left = 40 + Math.random() * (innerWidth - 80 - size) + 'px';
-    el.style.top = 120 + Math.random() * (innerHeight - 180 - size * 1.2) + 'px';
+    const pad = TOUCH ? 12 : 40;
+    const top = layer.querySelector('.aim-hud').getBoundingClientRect().bottom + 24;  // stay below the HUD
+    el.style.left = pad + Math.random() * (innerWidth - 2 * pad - size) + 'px';
+    el.style.top = top + Math.random() * Math.max(10, innerHeight - top - 30 - size * 1.2) + 'px';
     el.addEventListener('pointerdown', e => { e.stopPropagation(); shoot(el, civ, e); });
     layer.appendChild(el);
     st.alive.add(el);
@@ -156,6 +158,8 @@
 
   // empty-space click = missed shot (breaks combo)
   layer.addEventListener('pointerdown', e => {
+    if (TOUCH) { const h = document.createElement('div'); h.className = 'hit'; h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+      document.body.appendChild(h); setTimeout(() => h.remove(), 300); }
     const a = e.target.closest('[data-a]');
     if (a) { a.dataset.a === 'again' ? start() : exit(); return; }
     if (!st || !st.running || e.target.closest('.aim-target')) return;
