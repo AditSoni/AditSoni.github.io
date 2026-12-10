@@ -3,55 +3,195 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Adit Soni</title>
-  <meta name="description" content="Adit Soni: notes, projects and a daily digest of AI, tech and startup news.">
-  <link rel="stylesheet" href="digest/assets/style.css">
-  <style>
-    main { padding-top: 48px; }
-    .hero h1 { font-size: 2.2rem; margin: 0 0 4px; }
-    .hero p { color: var(--muted); margin: 0 0 16px; font-size: 1.1rem; }
-    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
-    .card { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px;
-            text-decoration: none; color: var(--fg); margin: 12px 0; }
-    .card:hover { border-color: var(--accent); }
-    .card .kicker { font-size: 14px; color: var(--muted); }
-    .card h3 { margin: 4px 0 8px; }
-    .card ul { margin: 0; }
-    footer { color: var(--muted); font-size: 14px; margin-top: 48px; }
-  </style>
+  <title>Adit Soni · Senior Backend Engineer</title>
+  <meta name="description" content="Adit Soni: Senior Backend Engineer (Python, Go, AWS, distributed systems) in Udaipur, India. PC gamer.">
+  <meta property="og:title" content="Adit Soni · Senior Backend Engineer">
+  <meta property="og:description" content="Distributed systems, Python, Go, AWS. PC gamer.">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+  <div class="scan" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="tag">// PLAYER PROFILE</span>
+    <nav>
+      <a href="#loadout">Loadout</a>
+      <a href="#history">Match history</a>
+      <a href="#missions">Missions</a>
+      <a href="#trophies">Trophies</a>
+      <a href="digest/" class="hot">Intel feed</a>
+    </nav>
+  </header>
+
   <main>
-    <section class="hero">
-      <h1>Adit Soni</h1>
-      <div class="links">
-        <a class="btn" href="https://github.com/AditSoni">GitHub</a>
-        <a class="btn" href="digest/">Daily digest</a>
+    <!-- HERO -->
+    <section class="hero panel">
+      <div class="hero-id">
+        <div class="avatar" aria-hidden="true">AS</div>
+        <div>
+          <div class="status"><span class="dot"></span> ONLINE · UDAIPUR, IN</div>
+          <h1 class="glitch" data-text="ADIT SONI">ADIT SONI</h1>
+          <p class="role">Senior Backend Engineer</p>
+          <p class="sub">Distributed systems · Python · Go · AWS</p>
+        </div>
+      </div>
+      <p class="lead">I build backend systems that stay up under real load: event-driven platforms, performance-critical APIs and
+        data pipelines across EV charging, pharma SaaS, healthcare and GenAI. Off the clock, I'm a PC gamer.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/AditSoni" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/adit-soni-32a661177" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="digest/">Daily intel →</a>
       </div>
     </section>
 
-    <h2>Daily digest</h2>
-    <p class="muted">A morning briefing on AI, tech, where money is moving, in-demand skills and startup ideas,
-      generated on my own machine with local models and Claude.</p>
-    <a class="card" id="latest" href="digest/">
-      <div class="kicker">Latest</div>
-      <h3>Open the digest →</h3>
-    </a>
+    <!-- STATS -->
+    <section class="stats" aria-label="Career stats">
+      <div class="stat"><b>4+</b><span>Years XP</span></div>
+      <div class="stat"><b>10x</b><span>Faster OCPP service</span></div>
+      <div class="stat"><b>15–20x</b><span>Faster API responses</span></div>
+      <div class="stat"><b>150+</b><span>EV chargers live</span></div>
+      <div class="stat"><b>5+</b><span>Interns mentored</span></div>
+      <div class="stat"><b>4,100+</b><span>Hours in FPS</span></div>
+    </section>
 
-    <footer>Built with plain HTML on GitHub Pages.</footer>
+    <!-- LOADOUT -->
+    <section id="loadout">
+      <h2><span class="idx">01</span> Loadout</h2>
+      <div class="grid loadout">
+        <div class="slot panel"><div class="slot-k">Primary</div><div class="chips"><i>Python</i><i>Go</i></div></div>
+        <div class="slot panel"><div class="slot-k">Frameworks</div><div class="chips"><i>FastAPI</i><i>Django</i><i>Flask</i><i>OCPP 1.6J</i></div></div>
+        <div class="slot panel"><div class="slot-k">Utility</div><div class="chips"><i>Redis Pub/Sub</i><i>RabbitMQ</i><i>Celery</i></div></div>
+        <div class="slot panel"><div class="slot-k">Data</div><div class="chips"><i>PostgreSQL</i><i>DynamoDB</i><i>MongoDB</i><i>Redshift</i><i>Iceberg</i></div></div>
+        <div class="slot panel"><div class="slot-k">Cloud</div><div class="chips"><i>Lambda</i><i>Glue</i><i>SQS / SNS</i><i>Kinesis</i><i>CDK</i><i>CloudWatch</i><i>Docker</i></div></div>
+        <div class="slot panel"><div class="slot-k">Perks</div><div class="chips"><i>Event-driven design</i><i>Distributed locking</i><i>LLM integrations</i><i>Claude Code</i><i>Codex</i><i>TDD</i></div></div>
+      </div>
+    </section>
+
+    <!-- MATCH HISTORY -->
+    <section id="history">
+      <h2><span class="idx">02</span> Match history</h2>
+      <ol class="timeline">
+        <li class="panel win"><div class="when">Apr 2024 – now</div><div><b>Senior Backend Engineer</b><span class="muted"> · Spark Eighteen / GKMIT, Udaipur</span></div><span class="res">ACTIVE</span></li>
+        <li class="panel"><div class="when">Feb 2022 – Apr 2024</div><div><b>Backend Engineer</b><span class="muted"> · GKMIT, Udaipur</span></div><span class="res">RANK UP</span></li>
+        <li class="panel"><div class="when">Aug 2021 – Feb 2022</div><div><b>Backend Engineering Intern</b><span class="muted"> · GKMIT, Udaipur</span></div><span class="res">SPAWN</span></li>
+      </ol>
+      <p class="muted small">Started as an intern and ranked up to senior at the same company. It became Spark Eighteen after a merger.</p>
+    </section>
+
+    <!-- MISSIONS -->
+    <section id="missions">
+      <h2><span class="idx">03</span> Missions</h2>
+      <div class="grid missions">
+        <article class="mission panel">
+          <div class="m-head"><h3>YoCharge</h3><span class="kd">10x</span></div>
+          <p class="m-type">EV charging management</p>
+          <p>Owned the backend for 150+ chargers: real-time charger events, sessions and fault logs over OCPP 1.6J.
+            Led the migration of the OCPP service to FastAPI (≈10x faster), with Celery, Redis Pub/Sub and RabbitMQ.</p>
+          <div class="chips sm"><i>FastAPI</i><i>Django</i><i>Celery</i><i>RabbitMQ</i><i>PostgreSQL</i></div>
+        </article>
+        <article class="mission panel">
+          <div class="m-head"><h3>Claritas Rx</h3><span class="kd">3x</span></div>
+          <p class="m-type">Pharma SaaS data &amp; compliance</p>
+          <p>Built a configurable rule-based matching engine for entity mastering and distribution reporting. Made ETL ≈3x more
+            efficient and added AI-assisted mapping that made file setup ≈10x faster.</p>
+          <div class="chips sm"><i>Go</i><i>Lambda</i><i>Glue</i><i>DynamoDB</i><i>Kinesis</i><i>CDK</i></div>
+        </article>
+        <article class="mission panel">
+          <div class="m-head"><h3>System Two Security</h3><span class="kd">LLM</span></div>
+          <p class="m-type">GenAI orchestration layer</p>
+          <p>Owned the architecture of a secure orchestration layer across multiple LLM providers: unified schemas, execution
+            pipelines and distributed locking for concurrent LLM operations.</p>
+          <div class="chips sm"><i>FastAPI</i><i>Python</i><i>Distributed locking</i></div>
+        </article>
+        <article class="mission panel">
+          <div class="m-head"><h3>Glide Health / McKesson</h3><span class="kd">20x</span></div>
+          <p class="m-type">Claims &amp; remittance platform</p>
+          <p>Optimized high-volume healthcare claims ingestion. API-level caching and query tuning cut response times ≈15–20x.</p>
+          <div class="chips sm"><i>Django</i><i>PostgreSQL</i><i>Redshift</i></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TROPHIES -->
+    <section id="trophies">
+      <h2><span class="idx">04</span> Trophies</h2>
+      <div class="grid trophies">
+        <div class="trophy panel gold"><div class="t-ico" aria-hidden="true">✦</div><div><b>LAN champion ×2</b><p>Won the CS:GO LAN tournament two years in a row at RTU, Kota.</p></div></div>
+        <div class="trophy panel"><div class="t-ico" aria-hidden="true">◆</div><div><b>Published research</b><p>Co-authored and presented a Covid-19 SIRD spread-prediction model for Rajasthan's districts at ICIV 2021, Goa.</p></div></div>
+        <div class="trophy panel"><div class="t-ico" aria-hidden="true">●</div><div><b>Gold &amp; best player</b><p>District-level basketball tournament.</p></div></div>
+        <div class="trophy panel"><div class="t-ico" aria-hidden="true">▲</div><div><b>Squad leader</b><p>Mentored 5+ backend interns on debugging, code quality and production systems.</p></div></div>
+      </div>
+      <p class="muted small">B.Tech, Computer Science &amp; Engineering · Rajasthan Technical University, Kota (2016–2020)</p>
+    </section>
+
+    <!-- OFF DUTY -->
+    <section id="playing">
+      <h2><span class="idx">05</span> Currently playing</h2>
+      <div class="grid playing">
+        <div class="game panel">
+          <span class="g-k">FPS · tactical</span><b>Counter-Strike</b>
+          <div class="hrs"><span class="n" data-count="2800">2,800</span> hrs</div>
+          <div class="bar"><i style="--w:100%"></i></div>
+          <span class="muted">LAN champion ×2. Since the CS:GO days.</span>
+        </div>
+        <div class="game panel">
+          <span class="g-k">FPS · arena</span><b>THE FINALS</b>
+          <div class="hrs"><span class="n" data-count="1300">1,300</span> hrs</div>
+          <div class="bar"><i style="--w:46%"></i></div>
+          <span class="muted">Destruction, cashouts, chaos.</span>
+        </div>
+        <div class="game panel">
+          <span class="g-k">Rig</span><b>PC</b>
+          <div class="hrs"><span class="n" data-count="4100">4,100</span>+ hrs</div>
+          <div class="bar"><i style="--w:100%" class="alt"></i></div>
+          <span class="muted">Mouse and keyboard, always.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEL FEED -->
+    <section id="intel">
+      <h2><span class="idx">06</span> Intel feed</h2>
+      <p class="muted">A daily briefing on AI, tech, where money is moving, in-demand skills and startup ideas, generated
+        on my own machine with local models and Claude.</p>
+      <a class="intel panel" id="latest" href="digest/">
+        <div class="slot-k">Latest drop</div>
+        <h3>Open the digest →</h3>
+      </a>
+    </section>
   </main>
+
+  <footer><span>© <span id="yr"></span> Adit Soni</span><span class="muted">GG · hand-built HTML on GitHub Pages</span></footer>
+
   <script>
-    // Show the latest digest's "Where the money is moving" headlines on the card.
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    // Count up hour numbers when they scroll into view (skipped if reduced motion is preferred).
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        const el = e.target, end = +el.dataset.count, t0 = performance.now();
+        const tick = t => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
+          if (k < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+        el.closest('.game').classList.add('in');
+      }), { threshold: .4 });
+      document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
+    } else document.querySelectorAll('.game').forEach(g => g.classList.add('in'));
+    // Hit marker where you click (desktop, motion allowed).
+    if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      addEventListener('pointerdown', e => { const h = document.createElement('div'); h.className = 'hit';
+        h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 300); });
+    // Latest digest teaser: top "Where the money is moving" lines.
     fetch('digest/digests.json', { cache: 'no-cache' }).then(r => r.json()).then(({ digests }) => {
       const d = digests && digests[0]; if (!d) return;
       const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
       const big = d.sections.find(s => /big picture/i.test(s.name));
       const heads = big ? [...big.md.matchAll(/^\s*[-*]\s+\*\*([^*]+)\*\*/gm)].slice(0, 3).map(m => m[1].replace(/:$/, '')) : [];
-      const day = new Date(d.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+      const day = new Date(d.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
       const card = document.getElementById('latest');
       card.href = 'digest/#/' + d.date;
-      card.innerHTML = `<div class="kicker">Latest · ${esc(day)}</div><h3>Where the money is moving</h3>` +
-        (heads.length ? '<ul>' + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : '<p>Open the digest →</p>');
+      card.innerHTML = `<div class="slot-k">Latest drop · ${esc(day)}</div><h3>Where the money is moving</h3>` +
+        (heads.length ? '<ul>' + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : '') + '<span class="go">Read full briefing →</span>';
     }).catch(() => {});
   </script>
 </body>
