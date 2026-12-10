@@ -36,7 +36,7 @@
         </div>
       </div>
       <p class="lead">I build backend systems that stay up under real load: event-driven platforms, performance-critical APIs and
-        data pipelines across EV charging, pharma SaaS, healthcare and GenAI. Off the clock, I'm an 11-year veteran of PC and PlayStation lobbies, with 4,100+ hours of FPS on record and a back-to-back LAN title.</p>
+        data pipelines across global EV charging, pharma SaaS, healthcare and GenAI. Off the clock, I'm an 11-year veteran of PC and PlayStation lobbies, with 4,100+ hours of FPS on record and a back-to-back LAN title.</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/AditSoni" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/adit-soni-32a661177" target="_blank" rel="noopener">LinkedIn</a>
@@ -136,17 +136,19 @@
         <details class="mission panel">
           <summary>
             <div class="m-head"><h3>YoCharge</h3><span class="kd">10x</span></div>
-            <p class="m-type">EV charging management</p>
+            <p class="m-type">Multi-tenant EV charging platform</p>
             <p class="m-when">Feb 2022 – Dec 2024</p>
-            <p class="m-short">Backend for 150+ EV chargers over OCPP 1.6J; led the move to FastAPI for ≈10x performance.</p>
+            <p class="m-short">The whole backend for a global EV charging SaaS: operators from Mexico to Australia to Dubai, 150+ chargers over OCPP 1.6J, payments and messaging.</p>
             <div class="chips sm"><i>FastAPI</i><i>Django</i><i>WebSockets</i><i>Redis Pub/Sub</i><i>Celery</i><i>RabbitMQ</i><i>PostgreSQL</i><i>OCPP 1.6J</i></div>
             <span class="m-more" aria-hidden="true"></span>
           </summary>
           <ul class="m-brief">
-            <li>Owned backend systems for 150+ EV chargers: charger logs, real-time events, and the web and mobile app APIs.</li>
-            <li>Led the OCPP service migration to FastAPI, improving backend performance ≈10x.</li>
-            <li>Designed real-time charger communication over persistent WebSockets, with Redis Pub/Sub for cross-instance messaging.</li>
-            <li>Built async workflows for charging sessions, status updates, fault logs and ops dashboards with Celery and RabbitMQ.</li>
+            <li>Owned the backend of a <b>multi-tenant</b> charging management platform serving operators across Mexico, Australia, Dubai and more: 150+ chargers, real-time events, logs, and the web and mobile app APIs.</li>
+            <li>Led the OCPP service migration to FastAPI, improving backend performance ≈<b>10x</b>.</li>
+            <li>Built instance-aware command routing: chargers keep persistent WebSockets to whichever instance they land on, and Redis Pub/Sub delivers every remote command to the exact instance holding that charger.</li>
+            <li>Integrated <b>5+ payment providers</b> for charging-session billing across regions.</li>
+            <li>Customer notifications over WhatsApp and Twilio SMS for sessions, payments and alerts.</li>
+            <li>Async workflows for sessions, status updates, fault logs and ops dashboards on Celery and RabbitMQ.</li>
             <li>Client-facing delivery and long-term platform growth with the YoCharge team.</li>
           </ul>
         </details>
