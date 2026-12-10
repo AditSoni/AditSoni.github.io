@@ -7,7 +7,7 @@
   <meta name="description" content="Adit Soni: Senior Backend Engineer (Python, Go, AWS, distributed systems) in Udaipur, India. Gamer on PC and PlayStation.">
   <meta property="og:title" content="Adit Soni · Senior Backend Engineer">
   <meta property="og:description" content="Distributed systems, Python, Go, AWS. Gamer on PC and PlayStation.">
-  <link rel="stylesheet" href="assets/site.css?v=202612101252">
+  <link rel="stylesheet" href="assets/site.css?v=202612101302">
 </head>
 <body>
   <div class="scan" aria-hidden="true"></div>
@@ -252,6 +252,14 @@
         (heads.length ? '<ul>' + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : '') + '<span class="go">Read full briefing →</span>';
     }).catch(() => {});
   </script>
-  <script src="assets/game.js?v=202612101252"></script>
+  <script src="assets/game.js?v=202612101302"></script>
+  <script>
+    // Same height for every closed mission card: size all summaries to the tallest one.
+    (() => {
+      const sums = [...document.querySelectorAll('.mission > summary')];
+      const fit = () => { sums.forEach(x => x.style.minHeight = ''); const h = Math.max(...sums.map(x => x.offsetHeight)); sums.forEach(x => x.style.minHeight = h + 'px'); };
+      addEventListener('resize', fit); document.fonts ? document.fonts.ready.then(fit) : addEventListener('load', fit); fit();
+    })();
+  </script>
 </body>
 </html>

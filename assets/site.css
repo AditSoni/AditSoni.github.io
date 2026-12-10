@@ -229,7 +229,6 @@ i.r { font-style: normal; color: var(--r); } i.c { font-style: normal; color: va
 @media (max-width: 360px) { .topbar .tag { display: none; } .topbar { justify-content: flex-end; } }
 
 /* expandable missions */
-.missions { align-items: start; }
 .mission summary { list-style: none; cursor: pointer; }
 .mission summary::-webkit-details-marker { display: none; }
 .mission summary:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
@@ -243,4 +242,7 @@ i.r { font-style: normal; color: var(--r); } i.c { font-style: normal; color: va
 @keyframes briefIn { from { opacity: 0; transform: translateY(-4px); } }
 .m-brief li { position: relative; padding-left: 18px; margin: 0 0 9px; color: #c3cdd8; }
 .m-brief li::before { content: "▸"; position: absolute; left: 0; color: var(--c); }
-@media (min-width: 981px) { .missions > .mission:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* equal-size mission cards (summary min-height set by script); opening one grows only that card */
+.missions { align-items: start; }
+.mission summary { display: flex; flex-direction: column; }
+.mission summary .chips { margin-top: auto; }
