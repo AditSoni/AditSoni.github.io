@@ -227,3 +227,20 @@ i.r { font-style: normal; color: var(--r); } i.c { font-style: normal; color: va
 }
 @media (max-width: 420px) { .topbar .tag { font-size: 10px; letter-spacing: .1em; } }
 @media (max-width: 360px) { .topbar .tag { display: none; } .topbar { justify-content: flex-end; } }
+
+/* expandable missions */
+.missions { align-items: start; }
+.mission summary { list-style: none; cursor: pointer; }
+.mission summary::-webkit-details-marker { display: none; }
+.mission summary:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
+.mission p.m-when { margin: -6px 0 10px; font: 600 12px var(--mono); color: var(--muted); letter-spacing: .06em; }
+.m-when .live { color: var(--g); margin-right: 6px; }
+.m-more { display: inline-block; margin-top: 12px; font: 700 11px var(--mono); letter-spacing: .14em; color: var(--y); }
+.m-more::before { content: "+ OPEN BRIEFING"; }
+.mission[open] .m-more::before { content: "− CLOSE BRIEFING"; }
+.mission[open] { border-color: var(--y); }
+.m-brief { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--line2); animation: briefIn .2s ease-out; }
+@keyframes briefIn { from { opacity: 0; transform: translateY(-4px); } }
+.m-brief li { position: relative; padding-left: 18px; margin: 0 0 9px; color: #c3cdd8; }
+.m-brief li::before { content: "▸"; position: absolute; left: 0; color: var(--c); }
+@media (min-width: 981px) { .missions > .mission:last-child:nth-child(odd) { grid-column: 1 / -1; } }

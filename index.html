@@ -7,7 +7,7 @@
   <meta name="description" content="Adit Soni: Senior Backend Engineer (Python, Go, AWS, distributed systems) in Udaipur, India. Gamer on PC and PlayStation.">
   <meta property="og:title" content="Adit Soni · Senior Backend Engineer">
   <meta property="og:description" content="Distributed systems, Python, Go, AWS. Gamer on PC and PlayStation.">
-  <link rel="stylesheet" href="assets/site.css?v=202612101238">
+  <link rel="stylesheet" href="assets/site.css?v=202612101252">
 </head>
 <body>
   <div class="scan" aria-hidden="true"></div>
@@ -46,7 +46,7 @@
 
     <!-- STATS -->
     <section class="stats" aria-label="Career stats">
-      <div class="stat"><b>4+</b><span>Years XP</span></div>
+      <div class="stat"><b>5+</b><span>Years XP</span></div>
       <div class="stat"><b>10x</b><span>Faster OCPP service</span></div>
       <div class="stat"><b>15–20x</b><span>Faster API responses</span></div>
       <div class="stat"><b>150+</b><span>EV chargers live</span></div>
@@ -60,10 +60,10 @@
       <h2><span class="idx">01</span> Loadout</h2>
       <div class="grid loadout">
         <div class="slot panel"><div class="slot-k">Primary</div><div class="chips"><i>Python</i><i>Go</i></div></div>
-        <div class="slot panel"><div class="slot-k">Frameworks</div><div class="chips"><i>FastAPI</i><i>Django</i><i>Flask</i><i>OCPP 1.6J</i></div></div>
+        <div class="slot panel"><div class="slot-k">Frameworks</div><div class="chips"><i>FastAPI</i><i>Django</i><i>Flask</i><i>WebSockets</i><i>OCPP 1.6J</i></div></div>
         <div class="slot panel"><div class="slot-k">Utility</div><div class="chips"><i>Redis Pub/Sub</i><i>RabbitMQ</i><i>Celery</i></div></div>
-        <div class="slot panel"><div class="slot-k">Data</div><div class="chips"><i>PostgreSQL</i><i>DynamoDB</i><i>MongoDB</i><i>Redshift</i><i>Iceberg</i></div></div>
-        <div class="slot panel"><div class="slot-k">Cloud</div><div class="chips"><i>Lambda</i><i>Glue</i><i>SQS / SNS</i><i>Kinesis</i><i>CDK</i><i>CloudWatch</i><i>Docker</i></div></div>
+        <div class="slot panel"><div class="slot-k">Data</div><div class="chips"><i>PostgreSQL</i><i>DynamoDB</i><i>MongoDB</i><i>MySQL</i><i>Redshift</i><i>Iceberg</i></div></div>
+        <div class="slot panel"><div class="slot-k">Cloud</div><div class="chips"><i>Lambda</i><i>Glue</i><i>S3</i><i>SQS / SNS</i><i>Kinesis</i><i>CDK</i><i>CloudWatch</i><i>Docker</i></div></div>
         <div class="slot panel"><div class="slot-k">Perks</div><div class="chips"><i>Event-driven design</i><i>Distributed locking</i><i>LLM integrations</i><i>Claude Code</i><i>Codex</i><i>TDD</i></div></div>
       </div>
     </section>
@@ -83,34 +83,88 @@
     <!-- MISSIONS -->
     <section id="missions">
       <h2><span class="idx">03</span> Missions</h2>
+      <p class="muted small">Click a mission for the full briefing.</p>
       <div class="grid missions">
-        <article class="mission panel">
-          <div class="m-head"><h3>YoCharge</h3><span class="kd">10x</span></div>
-          <p class="m-type">EV charging management</p>
-          <p>Owned the backend for 150+ chargers: real-time charger events, sessions and fault logs over OCPP 1.6J.
-            Led the migration of the OCPP service to FastAPI (≈10x faster), with Celery, Redis Pub/Sub and RabbitMQ.</p>
-          <div class="chips sm"><i>FastAPI</i><i>Django</i><i>Celery</i><i>RabbitMQ</i><i>PostgreSQL</i></div>
-        </article>
-        <article class="mission panel">
-          <div class="m-head"><h3>Claritas Rx</h3><span class="kd">3x</span></div>
-          <p class="m-type">Pharma SaaS data &amp; compliance</p>
-          <p>Built a configurable rule-based matching engine for entity mastering and distribution reporting. Made ETL ≈3x more
-            efficient and added AI-assisted mapping that made file setup ≈10x faster.</p>
-          <div class="chips sm"><i>Go</i><i>Lambda</i><i>Glue</i><i>DynamoDB</i><i>Kinesis</i><i>CDK</i></div>
-        </article>
-        <article class="mission panel">
-          <div class="m-head"><h3>System Two Security</h3><span class="kd">LLM</span></div>
-          <p class="m-type">Multi-provider LLM layer · ~6-month engagement</p>
-          <p>Took an early-stage LLM backend and hardened it: built one unified way to call every provider (Vertex AI,
-            Anthropic and more) behind a common schema, with token and usage tracking per call, and cleaned up the core paths around it.</p>
-          <div class="chips sm"><i>Python</i><i>FastAPI</i><i>Vertex AI</i><i>Anthropic</i></div>
-        </article>
-        <article class="mission panel">
-          <div class="m-head"><h3>Glide Health / McKesson</h3><span class="kd">20x</span></div>
-          <p class="m-type">Claims &amp; remittance platform</p>
-          <p>Optimized high-volume healthcare claims ingestion. API-level caching and query tuning cut response times ≈15–20x.</p>
-          <div class="chips sm"><i>Django</i><i>PostgreSQL</i><i>Redshift</i></div>
-        </article>
+        <details class="mission panel">
+          <summary>
+            <div class="m-head"><h3>Claritas Rx</h3><span class="kd">3x</span></div>
+            <p class="m-type">Pharma SaaS &amp; data platform</p>
+            <p class="m-when"><span class="live">● LIVE</span> Feb 2025 – now</p>
+            <p class="m-short">Rule-based entity matching for pharma data mastering, event-driven ETL ≈3x faster, AI-assisted file setup ≈10x faster.</p>
+            <div class="chips sm"><i>Go</i><i>Lambda</i><i>SQS/SNS</i><i>Kinesis</i><i>DynamoDB</i><i>Iceberg</i><i>CDK</i></div>
+            <span class="m-more" aria-hidden="true"></span>
+          </summary>
+          <ul class="m-brief">
+            <li>Built a configurable rule-based entity matching engine for pharmaceutical data mastering and reporting workflows.</li>
+            <li>Designed event-driven processing on AWS Lambda, SQS, SNS and Kinesis; optimized ETL workflows for ≈3x better processing efficiency.</li>
+            <li>Embedded an AI-assisted mapping and configuration feature that made data file setup ≈10x faster for users.</li>
+            <li>Built the infrastructure with AWS CDK, plus CloudWatch metrics, dashboards and alarms for pipeline health in production.</li>
+            <li>Client engagement carried across GKMIT and Spark Eighteen.</li>
+          </ul>
+        </details>
+        <details class="mission panel">
+          <summary>
+            <div class="m-head"><h3>System Two Security</h3><span class="kd">LLM</span></div>
+            <p class="m-type">Multi-provider GenAI layer</p>
+            <p class="m-when">Sep 2024 – Feb 2025</p>
+            <p class="m-short">Hardened an early-stage GenAI backend and built one unified way to call every LLM provider, with token tracking.</p>
+            <div class="chips sm"><i>Python</i><i>FastAPI</i><i>Vertex AI</i><i>Anthropic</i><i>Distributed locking</i></div>
+            <span class="m-more" aria-hidden="true"></span>
+          </summary>
+          <ul class="m-brief">
+            <li>Picked up an existing early-stage backend and polished the core paths for reliability and maintainability.</li>
+            <li>Built a unified, provider-agnostic way to call LLM vendors (Vertex AI, Anthropic and others) behind common entity schemas and response models.</li>
+            <li>Added token and usage tracking per call, so cost and consumption were visible across providers.</li>
+            <li>Used distributed locking to keep concurrent LLM operations consistent, and wrote architecture docs for the next team.</li>
+            <li>Client-facing delivery: worked directly with stakeholders on technical decisions.</li>
+          </ul>
+        </details>
+        <details class="mission panel">
+          <summary>
+            <div class="m-head"><h3>Glide Health / McKesson</h3><span class="kd">20x</span></div>
+            <p class="m-type">Claims &amp; remittance</p>
+            <p class="m-when">Jan 2024 – Aug 2024</p>
+            <p class="m-short">High-volume healthcare claims ingestion; caching and query tuning made responses ≈15–20x faster.</p>
+            <div class="chips sm"><i>Django</i><i>PostgreSQL</i><i>Redshift</i><i>Caching</i></div>
+            <span class="m-more" aria-hidden="true"></span>
+          </summary>
+          <ul class="m-brief">
+            <li>Maintained and optimized high-volume healthcare claims and remittance ingestion pipelines.</li>
+            <li>Introduced API-level caching plus database query and index optimizations (EverSQL), improving response times ≈15–20x.</li>
+          </ul>
+        </details>
+        <details class="mission panel">
+          <summary>
+            <div class="m-head"><h3>YoCharge</h3><span class="kd">10x</span></div>
+            <p class="m-type">EV charging management</p>
+            <p class="m-when">Feb 2022 – Dec 2024</p>
+            <p class="m-short">Backend for 150+ EV chargers over OCPP 1.6J; led the move to FastAPI for ≈10x performance.</p>
+            <div class="chips sm"><i>FastAPI</i><i>Django</i><i>WebSockets</i><i>Redis Pub/Sub</i><i>Celery</i><i>RabbitMQ</i><i>PostgreSQL</i><i>OCPP 1.6J</i></div>
+            <span class="m-more" aria-hidden="true"></span>
+          </summary>
+          <ul class="m-brief">
+            <li>Owned backend systems for 150+ EV chargers: charger logs, real-time events, and the web and mobile app APIs.</li>
+            <li>Led the OCPP service migration to FastAPI, improving backend performance ≈10x.</li>
+            <li>Designed real-time charger communication over persistent WebSockets, with Redis Pub/Sub for cross-instance messaging.</li>
+            <li>Built async workflows for charging sessions, status updates, fault logs and ops dashboards with Celery and RabbitMQ.</li>
+            <li>Client-facing delivery and long-term platform growth with the YoCharge team.</li>
+          </ul>
+        </details>
+        <details class="mission panel">
+          <summary>
+            <div class="m-head"><h3>Confidential VC / startup projects</h3><span class="kd">NDA</span></div>
+            <p class="m-type">Data ingestion microservices</p>
+            <p class="m-when">Nov 2021 – Jan 2022</p>
+            <p class="m-short">Modular microservices for external data ingestion, cleaning and validation, with auth and scheduling.</p>
+            <div class="chips sm"><i>Django</i><i>Flask</i><i>PostgreSQL</i><i>MongoDB</i></div>
+            <span class="m-more" aria-hidden="true"></span>
+          </summary>
+          <ul class="m-brief">
+            <li>Built modular microservices for external data ingestion, cleaning and validation.</li>
+            <li>Automated recurring processing with scheduled workflows.</li>
+            <li>Developed authentication and access-control components for secure service-to-service calls.</li>
+          </ul>
+        </details>
       </div>
     </section>
 
@@ -196,6 +250,6 @@
         (heads.length ? '<ul>' + heads.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>' : '') + '<span class="go">Read full briefing →</span>';
     }).catch(() => {});
   </script>
-  <script src="assets/game.js?v=202612101238"></script>
+  <script src="assets/game.js?v=202612101252"></script>
 </body>
 </html>
