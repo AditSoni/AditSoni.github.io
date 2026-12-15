@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strata vs llama.cpp vs Ollama on an 8 GB RTX 3070 · Lab notes</title>
+  <meta name="description" content="We ran a 35B mixture-of-experts model on a laptop RTX 3070 with Strata, llama.cpp and Ollama. Strata decoded at 131 tok/s, about 3.3x plain llama.cpp.">
+  <link rel="stylesheet" href="../../assets/site.css?v=202612101302">
+  <style>
+    .post { max-width: 860px; }
+    .post p { color: #c9d3de; }
+    .post code, .post pre { font-family: var(--mono); }
+    .post :not(pre) > code { font-size: .9em; padding: 1px 6px; border: 1px solid var(--line2); background: rgba(255,255,255,.04); }
+    .post pre { overflow-x: auto; padding: 14px 16px; margin: 12px 0; font-size: 13px; line-height: 1.55; border: 1px solid var(--line2); background: var(--bg2); color: #cfe9ee; }
+    .kicker { font: 700 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--c); margin: 0 0 6px; }
+    .rig { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .rig .slot { display: flex; flex-direction: column; gap: 4px; }
+    .rig .slot b { font: 800 1.15rem var(--sans); letter-spacing: .03em; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: s; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; padding: 14px 16px; border-left: 3px solid var(--c); background: var(--panel); }
+    .steps li::before { content: counter(s); font: 800 1.1rem var(--mono); color: #000; background: var(--y); width: 32px; height: 32px; display: grid; place-items: center; }
+    .steps li b { display: block; }
+    .steps li span { color: #b8c3cf; font-size: 15px; }
+    .chart { padding: 20px 22px; margin: 14px 0; }
+    .chart h3 { margin-bottom: 4px; }
+    .chart > p { margin: 0 0 14px; font-size: 14px; }
+    .brow, .drow { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 112px; gap: 14px; align-items: center; padding: 7px 0; }
+    .blabel { display: flex; flex-direction: column; line-height: 1.25; }
+    .blabel b { font: 700 15px var(--sans); }
+    .blabel span { font: 12px var(--mono); color: var(--muted); }
+    .btrack { height: 22px; background: var(--line); position: relative; }
+    .btrack i { display: block; height: 100%; }
+    .bval { font: 800 1.15rem var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+    .bval { white-space: nowrap; }
+    .bval small { font: 600 11px var(--mono); color: var(--muted); }
+    .dtrack { height: 22px; position: relative; background: linear-gradient(var(--line2), var(--line2)) 0 50% / 100% 1px no-repeat; }
+    .dtrack u { position: absolute; top: 9px; height: 4px; opacity: .55; }
+    .dtrack i { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid var(--bg); }
+    .dtrack.ticks { height: 16px; background: none; }
+    .dtrack.ticks span { position: absolute; transform: translateX(-50%); font: 11px var(--mono); color: var(--muted); }
+    .drow.axis { padding: 0; }
+    .mults { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 14px 0; }
+    .mult { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 2px; }
+    .mult b { font: 800 2.3rem/1.1 var(--mono); text-shadow: 0 0 18px rgba(255,255,255,.12); }
+    .mult p { margin: 0; }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c); padding: 8px 10px; border-bottom: 1px solid var(--line2); }
+    td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+    td.nw { white-space: nowrap; }
+    th.num { text-align: right; }
+    .callout { padding: 18px 20px; margin: 14px 0; border-color: rgba(255,59,92,.55); }
+    .callout .slot-k { color: var(--r); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font: 12px var(--mono); color: var(--muted); margin-top: 10px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 12px; height: 12px; display: inline-block; }
+    .note { font-size: 14px; color: var(--muted); }
+    @media (max-width: 720px) {
+      .brow, .drow { grid-template-columns: 1fr 112px; gap: 10px; }
+      .drow .bval { font-size: .9rem; }
+      .brow .blabel, .drow .blabel { grid-column: 1 / -1; }
+      .brow .btrack, .drow .dtrack { grid-column: 1; }
+      .drow.axis .blabel { display: none; }
+      .drow.axis .dtrack { grid-column: 1; }
+      .chart { padding: 16px; }
+      table, thead, tbody, tr, td { display: block; }
+      thead { display: none; }
+      tr { padding: 10px 0; border-bottom: 1px solid var(--line2); }
+      td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 12px; }
+      td::before { content: attr(data-l); font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+      td.num { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scan" aria-hidden="true"></div>
+  <header class="topbar">
+    <span class="tag">// LAB NOTES</span>
+    <nav><a href="../../">Home</a><a href="../../digest/#/2026-12-15" class="hot">Intel feed</a></nav>
+  </header>
+
+  <main class="post">
+    <section class="hero panel">
+      <p class="kicker">Benchmark · 15 Dec 2026</p>
+      <h1>A 35B model on an 8&nbsp;GB laptop GPU: Strata vs llama.cpp vs Ollama</h1>
+      <p class="lead">We ran Qwen4-35B-A3B, a mixture-of-experts model that is far bigger than the card's memory, on a laptop RTX 3070 with three engines and gave each the same small coding exercise. Strata decoded at <b>131 tokens per second</b>, about <b>3.3×</b> plain llama.cpp. Ollama could not load the model at all.</p>
+      <div class="stats">
+        <div class="stat"><b>131</b><span>Strata tok/s</span></div>
+        <div class="stat"><b>40</b><span>llama.cpp tok/s</span></div>
+        <div class="stat"><b>3.3×</b><span>speed-up</span></div>
+        <div class="stat"><b>15/15</b><span>runs passed tests</span></div>
+      </div>
+    </section>
+
+    <section id="rig">
+      <h2><span class="idx">01</span> The rig</h2>
+      <p>One laptop, nothing exotic. The 8 GB card holds only a slice of the model, so every engine has to decide which experts live in video memory and which in system RAM.</p>
+      <div class="grid rig">
+        <div class="slot panel"><div class="slot-k">GPU</div><b>GeForce RTX 3070 Laptop</b><span class="muted">8 GB video memory, Ampere (sm_86)</span></div>
+        <div class="slot panel"><div class="slot-k">CPU</div><b>Ryzen 7 5800H</b><span class="muted">8 cores, 16 threads</span></div>
+        <div class="slot panel"><div class="slot-k">Memory</div><b>30 GB RAM</b><span class="muted">less than the 36 GB model file</span></div>
+        <div class="slot panel"><div class="slot-k">Storage</div><b>NVMe SSD</b><span class="muted">Ubuntu 26.04, NVIDIA driver 620.73</span></div>
+      </div>
+    </section>
+
+    <section id="models">
+      <h2><span class="idx">02</span> Models and engines</h2>
+      <p><b>The model:</b> Qwen4-35B-A3B. It has 35 billion parameters but activates only about 3 billion per token, which is why it can run on a small card at all. It also ships a built-in "MTP" layer that lets an engine guess a couple of tokens ahead and verify them in one pass.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Piece</th><th>Version</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Piece"><b>Strata</b></td><td data-l="Version">0.2.31 (engine 0.1.79, CUDA 13)</td><td data-l="Notes">Splits experts between video memory and RAM and keeps hot ones on the card. Prebuilt release.</td></tr>
+          <tr><td data-l="Piece"><b>llama.cpp</b></td><td data-l="Version">b13335, CUDA 13.5</td><td data-l="Notes">Prebuilt release, default <code>--fit</code> placement, tested with and without MTP.</td></tr>
+          <tr><td data-l="Piece"><b>Ollama</b></td><td data-l="Version">0.40.21</td><td data-l="Notes">Our everyday local-model server. Uses the 36 GB <code>Q4_K_M</code> file.</td></tr>
+          <tr><td data-l="Piece"><b>Weights (Strata, llama.cpp)</b></td><td data-l="Version">Unsloth <code>UD-IQ3_XXS</code></td><td data-l="Notes">About 31 GB. Strata and llama.cpp read the same weights.</td></tr>
+          <tr><td data-l="Piece"><b>Weights (Ollama)</b></td><td data-l="Version"><code>Q4_K_M</code> (36 GB)</td><td data-l="Notes">Strata does not accept this file, so a like-for-like run uses llama.cpp on it.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="method">
+      <h2><span class="idx">03</span> How we tested</h2>
+      <p>The goal was a fair fight on one machine, so everything that could differ between engines was pinned.</p>
+      <ol class="steps">
+        <li><div><b>Same weights</b><span>Strata and llama.cpp loaded the same IQ3_XXS GGUF. Strata takes the embedding-table shard from the Q4_K_XL release, so we symlinked that exact shard in as shard 2 for llama.cpp.</span></div></li>
+        <li><div><b>Same request</b><span>One coding exercise, sent identically to each OpenAI-compatible server: write <code>merge_intervals</code>, one code block, no explanation. Temperature 0, 8K context, 512-token limit, thinking off.</span></div></li>
+        <li><div><b>Shortcuts switched off</b><span>Strata's route tail-skip (<code>STRATA_ROUTE_TAIL_SKIP=0</code>) and answer room (<code>answer_room: false</code>) were off, so no engine trades exactness for speed. llama.cpp has neither feature.</span></div></li>
+        <li><div><b>Warm-up, then three timed runs</b><span>Run 0 loads caches and is thrown away. We time the next three: seconds to first token and tokens per second while decoding.</span></div></li>
+        <li><div><b>Hidden tests</b><span>Every answer was executed against six hidden assertions, including touching intervals and the empty list. A fast wrong answer would not count.</span></div></li>
+        <li><div><b>A fair drafter</b><span>Strata uses MTP drafting by default, so llama.cpp was also run with <code>--spec-type draft-mtp</code> and two draft tokens, and Strata once with its drafter off.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="results">
+      <h2><span class="idx">04</span> Results</h2>
+      <div class="chart panel" role="img" aria-label="Bar chart of decode speed: Strata 131, Strata drafter off 82, llama.cpp with MTP 46, llama.cpp plain 40 tokens per second">
+        <h3>Decode speed</h3>
+        <p class="muted">Mean tokens per second over three timed runs, same weights. Longer is faster.</p>
+        <div class="brow"><div class="blabel"><b>Strata</b><span>MTP drafter on (its default) · IQ3_XXS</span></div><div class="btrack"><i style="width:93.8%;background:var(--y)"></i></div><div class="bval">131.3<small> tok/s</small></div></div>
+<div class="brow"><div class="blabel"><b>Strata, drafter off</b><span>launcher --mtp off · IQ3_XXS</span></div><div class="btrack"><i style="width:58.6%;background:#b8941a"></i></div><div class="bval">82.0<small> tok/s</small></div></div>
+<div class="brow"><div class="blabel"><b>llama.cpp + MTP</b><span>draft-mtp, 2 draft tokens · IQ3_XXS</span></div><div class="btrack"><i style="width:32.7%;background:var(--c)"></i></div><div class="bval">45.8<small> tok/s</small></div></div>
+<div class="brow"><div class="blabel"><b>llama.cpp plain</b><span>auto-fit, no speculation · IQ3_XXS</span></div><div class="btrack"><i style="width:28.8%;background:#1a8fa0"></i></div><div class="bval">40.4<small> tok/s</small></div></div>
+      </div>
+
+      <div class="chart panel" role="img" aria-label="Strip chart of every timed run. The runs of each setup sit close together.">
+        <h3>Every timed run</h3>
+        <p class="muted">Each dot is one run on a 0 to 150 tok/s axis; the bar spans min to max. Tight clusters mean the means are trustworthy.</p>
+        <div class="drow axis"><div class="blabel"></div><div class="dtrack ticks"><span style="left:0.0%">0</span><span style="left:33.3%">50</span><span style="left:66.7%">100</span><span style="left:100.0%">150</span></div></div>
+<div class="drow"><div class="blabel"><b>Strata</b><span>IQ3_XXS</span></div><div class="dtrack"><u style="left:86.7%;width:1.3%;background:var(--y)"></u><i style="left:86.7%;background:var(--y)" title="130.0 tok/s"></i><i style="left:87.8%;background:var(--y)" title="131.7 tok/s"></i><i style="left:88.0%;background:var(--y)" title="132.0 tok/s"></i></div><div class="bval">130 to 132</div></div>
+<div class="drow"><div class="blabel"><b>Strata, drafter off</b><span>IQ3_XXS</span></div><div class="dtrack"><u style="left:54.3%;width:0.6%;background:#b8941a"></u><i style="left:54.8%;background:#b8941a" title="82.2 tok/s"></i><i style="left:54.9%;background:#b8941a" title="82.4 tok/s"></i><i style="left:54.3%;background:#b8941a" title="81.4 tok/s"></i></div><div class="bval">81 to 82</div></div>
+<div class="drow"><div class="blabel"><b>llama.cpp + MTP</b><span>IQ3_XXS</span></div><div class="dtrack"><u style="left:29.8%;width:1.1%;background:var(--c)"></u><i style="left:29.8%;background:var(--c)" title="44.7 tok/s"></i><i style="left:30.9%;background:var(--c)" title="46.3 tok/s"></i><i style="left:30.9%;background:var(--c)" title="46.3 tok/s"></i></div><div class="bval">45 to 46</div></div>
+<div class="drow"><div class="blabel"><b>llama.cpp plain</b><span>IQ3_XXS</span></div><div class="dtrack"><u style="left:25.5%;width:2.4%;background:#1a8fa0"></u><i style="left:27.9%;background:#1a8fa0" title="41.8 tok/s"></i><i style="left:25.5%;background:#1a8fa0" title="38.2 tok/s"></i><i style="left:27.4%;background:#1a8fa0" title="41.1 tok/s"></i></div><div class="bval">38 to 42</div></div>
+<div class="drow"><div class="blabel"><b>llama.cpp plain</b><span>Q4_K_M</span></div><div class="dtrack"><u style="left:26.6%;width:1.7%;background:#1a8fa0"></u><i style="left:27.3%;background:#1a8fa0" title="41.0 tok/s"></i><i style="left:26.6%;background:#1a8fa0" title="40.0 tok/s"></i><i style="left:28.3%;background:#1a8fa0" title="42.4 tok/s"></i></div><div class="bval">40 to 42</div></div>
+      </div>
+
+      <h3>Where the speed-up comes from</h3>
+      <p>Speed relative to plain llama.cpp on the same weights. Roughly half the gain is the engine and half is the way Strata uses its drafter.</p>
+      <div class="mults"><div class="mult panel"><b style="color:#1a8fa0">1.00×</b><h3>llama.cpp plain</h3><p class="muted small">the baseline</p></div><div class="mult panel"><b style="color:var(--c)">1.13×</b><h3>llama.cpp + MTP</h3><p class="muted small">drafting barely helps here</p></div><div class="mult panel"><b style="color:#b8941a">2.03×</b><h3>Strata, drafter off</h3><p class="muted small">the engine alone</p></div><div class="mult panel"><b style="color:var(--y)">3.25×</b><h3>Strata, default</h3><p class="muted small">engine + its drafter</p></div></div>
+
+      <h3>The full table</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Setup</th><th class="num">Decode tok/s</th><th class="num">Run range</th><th class="num">First token</th><th>Hidden tests</th><th class="num">Answer tokens</th></tr></thead>
+        <tbody>
+<tr><td data-l="Setup"><b>Strata</b><br><span class="muted">MTP drafter on (its default) · IQ3_XXS</span></td><td data-l="Decode tok/s" class="num">131.3</td><td data-l="Run range" class="num nw">130.0 to 132.0</td><td data-l="First token" class="num">0.05 s</td><td data-l="Hidden tests">3 of 3 pass</td><td data-l="Answer tokens" class="num">104</td></tr>
+<tr><td data-l="Setup"><b>Strata, drafter off</b><br><span class="muted">launcher --mtp off · IQ3_XXS</span></td><td data-l="Decode tok/s" class="num">82.0</td><td data-l="Run range" class="num nw">81.4 to 82.4</td><td data-l="First token" class="num">0.05 s</td><td data-l="Hidden tests">3 of 3 pass</td><td data-l="Answer tokens" class="num">104</td></tr>
+<tr><td data-l="Setup"><b>llama.cpp + MTP</b><br><span class="muted">draft-mtp, 2 draft tokens · IQ3_XXS</span></td><td data-l="Decode tok/s" class="num">45.8</td><td data-l="Run range" class="num nw">44.7 to 46.3</td><td data-l="First token" class="num">0.16 s</td><td data-l="Hidden tests">3 of 3 pass</td><td data-l="Answer tokens" class="num">104</td></tr>
+<tr><td data-l="Setup"><b>llama.cpp plain</b><br><span class="muted">auto-fit, no speculation · IQ3_XXS</span></td><td data-l="Decode tok/s" class="num">40.4</td><td data-l="Run range" class="num nw">38.2 to 41.8</td><td data-l="First token" class="num">0.13 s</td><td data-l="Hidden tests">3 of 3 pass</td><td data-l="Answer tokens" class="num">104</td></tr>
+<tr><td data-l="Setup"><b>llama.cpp plain</b><br><span class="muted">same file as the Ollama model · Q4_K_M</span></td><td data-l="Decode tok/s" class="num">41.1</td><td data-l="Run range" class="num nw">40.0 to 42.4</td><td data-l="First token" class="num">0.23 s</td><td data-l="Hidden tests">3 of 3 pass</td><td data-l="Answer tokens" class="num">108</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">The Q4_K_M row uses a different quant (36 GB instead of 31 GB), so compare it only with the Ollama model, not with the rows above it. llama.cpp lands near 40 tok/s on both quants.</p>
+    </section>
+
+    <section id="ollama">
+      <h2><span class="idx">05</span> Ollama: no number</h2>
+      <div class="callout panel">
+        <div class="slot-k">Did not load</div>
+        <p><code>unsupported tensor "output.weight" offset+size exceeds file size</code></p>
+        <p>Ollama 0.40.21 refused our Q4_K_M model, both through the existing link and after registering the raw file again under a new name. llama.cpp loads the very same file and answers correctly, so the file is fine and the fault is in Ollama's GGUF parser. We did not dig further. The closest stand-in is llama.cpp on that file at <b>41 tok/s</b>, in line with the 35 tok/s we measured on this model before.</p>
+      </div>
+    </section>
+
+    <section id="findings">
+      <h2><span class="idx">06</span> What we found</h2>
+      <ul>
+        <li><b>Strata is much faster here.</b> 131 tok/s against 40 for plain llama.cpp and 46 for llama.cpp with MTP, on identical weights and with identical, correct answers.</li>
+        <li><b>It is not only drafting.</b> With the drafter off Strata still reaches 82 tok/s, 2.0× plain llama.cpp. Its expert placement is the bigger lever on an 8 GB card.</li>
+        <li><b>MTP helps Strata far more.</b> It adds 1.6× on Strata but only 1.13× on llama.cpp.</li>
+        <li><b>First token is quick everywhere.</b> 0.05 s on Strata against 0.13 to 0.16 s on llama.cpp, with a tiny, cached prompt.</li>
+        <li><b>Quality did not move.</b> All 15 timed runs passed the hidden tests and all four IQ3_XXS setups wrote the same 104-token answer.</li>
+      </ul>
+    </section>
+
+    <section id="caveats">
+      <h2><span class="idx">07</span> Caveats</h2>
+      <ul>
+        <li>One short prompt and a 104-token answer. Long generations and long prompts would stress the engines differently.</li>
+        <li>One machine, one model, one quant. The Strata drafter-off control is not perfectly clean: its launcher still passed a speculation setting, so read that row as "sidecar drafter removed".</li>
+        <li>We did not hand-tune llama.cpp beyond its automatic placement. Manual expert offload flags could narrow the gap.</li>
+        <li>Strata ran as a signed prebuilt binary that we could not audit, with normal network access. Its model and engine used about 47 GB of disk.</li>
+      </ul>
+    </section>
+
+    <section id="repro">
+      <h2><span class="idx">08</span> Reproduce it</h2>
+      <pre>strata launch --family qwen4-35b-a3b --model ud-iq3_xxs --effort off \
+  --context 8k --vision off --parallel 1 --tune skip \
+  --set STRATA_ROUTE_TAIL_SKIP=0 --no-tui
+
+llama-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf \
+  -c 8192 --jinja -fit on \
+  --spec-type draft-mtp --spec-draft-n-max 2</pre>
+      <p class="note">Then send the same chat request to each server with temperature 0 and thinking off, drop the first run, and execute the returned code against your own hidden tests.</p>
+    </section>
+  </main>
+
+  <footer><span>© <span id="yr"></span> Adit Soni</span><span class="muted">GG · hand-built HTML on GitHub Pages</span></footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
