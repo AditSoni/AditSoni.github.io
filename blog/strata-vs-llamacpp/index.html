@@ -177,7 +177,7 @@
       <div class="callout panel">
         <div class="slot-k">Did not load</div>
         <p><code>unsupported tensor "output.weight" offset+size exceeds file size</code></p>
-        <p>Ollama 0.40.21 refused our Q4_K_M model, both through the existing link and after registering the raw file again under a new name. llama.cpp loads the very same file and answers correctly, so the file is fine and the fault is in Ollama's GGUF parser. We did not dig further. The closest stand-in is llama.cpp on that file at <b>41 tok/s</b>, in line with the 35 tok/s we measured on this model before.</p>
+        <p>Ollama 0.40.21 refused our Q4_K_M model, both through the existing link and after registering the raw file again under a new name. llama.cpp loads the very same file and answers correctly, so the file is fine. <b>Update:</b> we found the cause afterwards, and it is our setup, not Ollama's parser: Ollama runs in a Kubernetes pod whose model store is shared over a network file mount, and through that mount a linked model file reports a size of 100 bytes while reads return the real data. Ollama 0.40 checks the size before loading and rejects it as truncated. The <a href="../strata-vs-ollama-digest/">follow-up post</a> compares the two engines on our daily digest task. The closest stand-in is llama.cpp on that file at <b>41 tok/s</b>, in line with the 35 tok/s we measured on this model before.</p>
       </div>
     </section>
 

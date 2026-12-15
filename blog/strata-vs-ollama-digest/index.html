@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Same digest task, two engines: Strata vs Ollama · Lab notes</title>
+  <meta name="description" content="We generated the digest's Big picture with Strata (Qwen4-35B) and Ollama (Qwen3.5-9B) and had Claude judge them blind. Strata was faster, wrote deeper analysis, and was preferred 3 out of 3.">
+  <link rel="stylesheet" href="../../assets/site.css?v=202612101302">
+  <style>
+    .post { max-width: 860px; }
+    .post p, .post li { color: #c9d3de; }
+    .post code { font-family: var(--mono); font-size: .9em; padding: 1px 6px; border: 1px solid var(--line2); background: rgba(255,255,255,.04); }
+    .kicker { font: 700 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--c); margin: 0 0 6px; }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c); padding: 8px 10px; border-bottom: 1px solid var(--line2); }
+    td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+    th.num { text-align: right; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .out { padding: 16px 18px; }
+    .out h3 { margin: 0 0 2px; }
+    .out h4 { font: 700 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--y); margin: 16px 0 6px; }
+    .out ul, .out ol { padding-left: 20px; margin: 0 0 8px; }
+    .out li { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; }
+    .note { padding: 14px 18px; border-left: 3px solid var(--y); background: var(--panel); margin: 14px 0; }
+    @media (max-width: 760px) {
+      .cols { grid-template-columns: 1fr; }
+      table.stack thead { display: none; }
+      table.stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 10px; }
+      table.stack td::before { content: attr(data-l); font: 700 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; }
+      table.stack td:first-child { display: block; padding-bottom: 6px; }
+      table.stack td:first-child::before { content: none; }
+      table.stack td.num { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scan" aria-hidden="true"></div>
+  <header class="topbar">
+    <span class="tag">// LAB NOTES</span>
+    <nav><a href="../../">Home</a><a href="../strata-vs-llamacpp/">Previous: Strata vs llama.cpp</a><a href="../../digest/#/2026-12-15" class="hot">Intel feed</a></nav>
+  </header>
+
+  <main class="post">
+    <section class="hero panel">
+      <p class="kicker">Digest experiment · 15 Dec 2026</p>
+      <h1>Same digest task, two engines: Strata vs Ollama</h1>
+      <p class="lead">Every morning our digest asks a model to turn the day's news into three things: where the money is moving, which skills to build, and startup ideas. We gave that exact task to <b>Qwen4-35B on Strata</b> and to <b>Qwen3.5-9B on Ollama</b>, three times each, and had Claude judge the answers blind. Strata was faster per token, wrote much deeper analysis, and won all 3 comparisons.</p>
+      <div class="stats">
+        <div class="stat"><b>74 vs 56</b><span>tok/s, Strata vs Ollama</span></div>
+        <div class="stat"><b>5 vs 2</b><span>synthesis score (of 5)</span></div>
+        <div class="stat"><b>3/3</b><span>blind judge picked Strata</span></div>
+        <div class="stat"><b>235 s</b><span>Ollama cold model load</span></div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2><span class="idx">01</span> What we ran</h2>
+      <p>The task is the "Big picture" step of our daily digest. Both engines got the digest's own system prompt and instructions, plus the day's five news sections (about 1,800 tokens) as the briefing. Both models are local and run with no tools. Settings follow the digest workflow: temperature 0.6, thinking off. Each engine ran three times, one model on the GPU at a time (an 8&nbsp;GB laptop RTX 3070).</p>
+      <p>One detail from the real workflow was left out: it also passes a list of recent themes so the model does not repeat itself. That list is not stored, so neither engine saw it.</p>
+    </section>
+
+    <section id="models">
+      <h2><span class="idx">02</span> Why the models differ</h2>
+      <p>This is not a pure engine test. Ollama cannot run the 35B model on our cluster right now, so each engine ran the <b>best model it can run here today</b>: Qwen3.5-9B for Ollama (what the digest uses for its sections) and Qwen4-35B (a 3-bit build, <code>UD-IQ3_XXS</code>) for Strata.</p>
+      <div class="note"><b>Why Ollama cannot load the 35B model.</b> Ollama runs in our home Kubernetes cluster, and its model store is shared into the pod over a network file mount. Our 35B and 26B models are stored as links to files on another disk. Through that mount a link reports a size of 100 bytes while reads return the real data, and Ollama 0.40 checks the size before loading, so it rejects the file as truncated. The same file loads fine in llama.cpp. It is a deployment quirk, not a flaw in Ollama's engine.</div>
+    </section>
+
+    <section id="speed">
+      <h2><span class="idx">03</span> Speed</h2>
+      <div class="tablewrap"><table class="stack">
+        <thead><tr><th>Run</th><th class="num">Wall time</th><th class="num">Answer tokens</th><th class="num">Decode</th></tr></thead>
+        <tbody>
+<tr><td data-l="Run"><b>Ollama 9B</b> #1 (includes a 235 s cold load)</td><td data-l="Wall time" class="num">301.7 s</td><td data-l="Answer tokens" class="num">552</td><td data-l="Decode" class="num">61.9 tok/s</td></tr><tr><td data-l="Run"><b>Ollama 9B</b> #2</td><td data-l="Wall time" class="num">8.0 s</td><td data-l="Answer tokens" class="num">455</td><td data-l="Decode" class="num">58.3 tok/s</td></tr><tr><td data-l="Run"><b>Ollama 9B</b> #3</td><td data-l="Wall time" class="num">11.3 s</td><td data-l="Answer tokens" class="num">606</td><td data-l="Decode" class="num">54.2 tok/s</td></tr>
+<tr><td data-l="Run"><b>Strata 35B</b> #1</td><td data-l="Wall time" class="num">13.0 s</td><td data-l="Answer tokens" class="num">813</td><td data-l="Decode" class="num">73.1 tok/s</td></tr><tr><td data-l="Run"><b>Strata 35B</b> #2</td><td data-l="Wall time" class="num">11.6 s</td><td data-l="Answer tokens" class="num">849</td><td data-l="Decode" class="num">73.8 tok/s</td></tr><tr><td data-l="Run"><b>Strata 35B</b> #3</td><td data-l="Wall time" class="num">12.1 s</td><td data-l="Answer tokens" class="num">890</td><td data-l="Decode" class="num">73.9 tok/s</td></tr>
+        </tbody>
+      </table></div>
+      <p>Once loaded, Strata decoded at 74 tokens per second against 56 for Ollama, with a model about four times larger. Strata's answers were longer (851 tokens against 530), so a whole answer took 12 s against 10 s. Ollama's first call took 302 s because it had to load the model from disk over that network mount (235 s). We did not time Strata's start-up in this run.</p>
+    </section>
+
+    <section id="quality">
+      <h2><span class="idx">04</span> Quality, judged blind</h2>
+      <p>For each of the three run pairs, Claude (with no tools) saw the briefing and both answers in random order, without knowing which engine wrote which. It scored each answer from 1 to 5 and picked a favourite. Scores are the mean of three comparisons.</p>
+      <div class="tablewrap"><table class="stack">
+        <thead><tr><th>Criterion</th><th class="num">Ollama 9B</th><th class="num">Strata 35B</th></tr></thead>
+        <tbody>
+<tr><td data-l="Criterion"><b>Grounding</b></td><td data-l="Ollama" class="num">3.3</td><td data-l="Strata" class="num">3.0</td></tr><tr><td data-l="Criterion"><b>Synthesis</b></td><td data-l="Ollama" class="num">2.0</td><td data-l="Strata" class="num">5.0</td></tr><tr><td data-l="Criterion"><b>Specificity</b></td><td data-l="Ollama" class="num">3.0</td><td data-l="Strata" class="num">4.3</td></tr><tr><td data-l="Criterion"><b>Format</b></td><td data-l="Ollama" class="num">3.3</td><td data-l="Strata" class="num">3.3</td></tr>
+        </tbody>
+      </table></div>
+      <p>The gap is in <b>synthesis</b>: the task asks for patterns and implications, not a recap, and the 9B model mostly restated the stories. Strata also gave more concrete buyers and reasons for the startup ideas. Both followed the format about equally, and both embellished: the judge flagged invented or stretched claims in every answer from either engine, slightly more for Strata, which writes more. Grounding is the place to be careful.</p>
+    </section>
+
+    <section id="outputs">
+      <h2><span class="idx">05</span> The answers, side by side</h2>
+      <p>Run 1 of each engine, unedited, so the choice of sample is not ours.</p>
+      <div class="cols">
+        <div class="out panel"><h3>Ollama · Qwen3.5-9B</h3><h4>Where the money is moving</h4>
+<ul>
+<li><b>AI Infrastructure &amp; Efficiency</b>: Capital is surging into ClickHouse ($25B valuation) and Antares Nuclear, driven by the critical need for robust database stacks and stable power generation to support massive AI data center loads.</li>
+<li><b>Physical AI Execution</b>: Investment is shifting from pure semantic understanding to reliable physical action, evidenced by Kodiak AI’s commercial driverless trucking and robotics requiring specific practice for movement execution.</li>
+<li><b>Frontier Labs &amp; Aerospace</b>: Venture capital is pivoting toward &quot;efficient AI models&quot; and high-probability targets in aerospace, anticipating a 2x growth in sector funding as the market matures in 2027.</li>
+</ul>
+<h4>Skills worth building now</h4>
+<ul>
+<li><b>AI Agent Security &amp; Safety</b>: Roles like Abuse Engineering (GitLab) and AI safety engineers (TRM Labs/Coinbase) are critical as autonomous agents expand their attack surface and require real-time risk mitigation.</li>
+<li><b>Pipeline Authoring &amp; DevSecOps</b>: The demand for experts who can build, verify, and secure the execution pipelines of AI agents is rising, replacing generic coding skills with specialized infrastructure management.</li>
+<li><b>Voice Intelligence &amp; Audio Processing</b>: With OpenAI’s Skydive and Apple refining Siri Recap, skills in voice-driven automation and audio isolation APIs are becoming essential as interfaces shift from text to high-speed voice control.</li>
+</ul>
+<h4>Startup ideas</h4>
+<ul>
+<li><b>Name</b>: AgentMotion Coach</li>
+<li><b>Problem</b>: Robots understand tasks but fail at reliable physical execution due to a lack of specific practice loops.</li>
+<li><b>Who pays</b>: Robotics manufacturers and warehouse logistics firms needing reliable automation.</li>
+<li><b>Why now</b>: The news confirms that semantic understanding alone is insufficient; the market needs platforms that simulate &quot;practice&quot; environments before physical deployment.</li>
+</ul>
+<ul>
+<li><b>Name</b>: ClinicalClone Broker</li>
+<li><b>Problem</b>: Market research is too expensive, yet startups need deep clinical insights for drug development or hospital management.</li>
+<li><b>Who pays</b>: Biotech startups and pharmaceutical companies.</li>
+<li><b>Why now</b>: The emergence of the &quot;AI clone economy&quot; where doctors are paid to interview replicas offers a validated, cost-effective alternative to traditional focus groups.</li>
+</ul>
+<ul>
+<li><b>Name</b>: Self-Verifying Code Compiler</li>
+<li><b>Problem</b>: AI-generated code lacks reliability and often requires manual verification steps that slow down deployment.</li>
+<li><b>Who pays</b>: Enterprise software teams and DevSecOps departments.</li>
+<li><b>Why now</b>: IBM Research’s &quot;Programmatic Inference&quot; proves the technical feasibility of compiling requests into self-verifying programs, solving the immediate friction between AI speed and code safety.</li>
+</ul></div>
+        <div class="out panel"><h3>Strata · Qwen4-35B</h3><h4>Where the money is moving</h4>
+<ul>
+<li><b>AI power infrastructure</b> — Antares Nuclear&#x27;s $935M raise for small modular reactors reveals a pattern: as AI compute scales, capital is flowing to solve the energy bottleneck that sits beneath every model training run. The implication is that data center siting decisions now hinge on grid access more than fiber proximity.</li>
+<li><b>Agent-native data infrastructure</b> — ClickHouse&#x27;s $25B valuation isn&#x27;t just about analytics; it reflects investors betting that AI agents will become primary database consumers, demanding sub-second queries at machine-speed volumes. Expect more infra to reposition around &quot;agent workloads&quot; as a distinct category.</li>
+<li><b>Physical AI and aerospace</b> — Crunchbase&#x27;s prediction flags both categories for 2027 funding surges, while Kodiak&#x27;s driverless highway runs prove the commercial viability thesis. The pattern: capital is rotating from pure-software AI toward companies that close the digital-to-physical loop (trucking, robotics execution, energy delivery).</li>
+<li><b>Efficiency-layer startups</b> — Grad&#x27;s open-source post-training stack and IBM&#x27;s Programmatic Inference both signal a maturing market where &quot;smaller, faster, cheaper&quot; is now fundable. VCs are shifting from frontier-scale bets to the tooling that makes existing models productive on narrow tasks.</li>
+</ul>
+<h4>Skills worth building now</h4>
+<ul>
+<li><b>Agent orchestration and session isolation</b> — Products like Stoic Browser and AgentJam create demand for engineers who understand multi-agent state management, auth delegation, and inter-agent communication protocols. This is a new specialty with no established talent pipeline.</li>
+<li><b>Voice-native interface design</b> — Skydive and Krisp&#x27;s Voice Isolation API point to a world where voice becomes the primary agent input layer. Skills in real-time audio processing, wake-word optimization, and low-latency speech pipelines will outpace generalist frontend work.</li>
+<li><b>WebAssembly and FFI toolchain engineering</b> — As AI-generated code crosses language boundaries more frequently, the glue layer between compiled modules becomes critical infrastructure. Developers fluent in Wasm compilation targets and cross-language bindings will find themselves uniquely positioned.</li>
+<li><b>Declining demand: generic prompt engineering and manual QA</b> — The market is clearly moving past &quot;can you use ChatGPT&quot; toward system-level integration. Similarly, Stack Overflow for Agents suggests AI agents are replacing human-driven debugging communities, reducing the value of purely manual code review roles.</li>
+</ul>
+<h4>Startup ideas</h4>
+<ol>
+<li><b>GridMatch</b>: SMBs deploying on-premise AI inference (edge models, private LLMs) have no way to navigate interconnection queues or negotiate power purchase agreements for their specific load profiles. Buyers are regional manufacturers and hospital systems that need dedicated compute but lack energy-market expertise. Why now: Antares&#x27; nuclear buildout creates new generation capacity that needs buyers, while AI inference workloads are moving from cloud to edge—someone must broker the match between distributed demand and distributed supply.</li>
+</ol>
+<ol>
+<li><b>PhysBench</b>: Robotics companies can plan movements in simulation but have no standardized way to benchmark execution reliability across hardware platforms (the gap highlighted in MIT&#x27;s research). Buyers are fleet operators and integrators who need to compare robot vendors on real-world task completion rates, not demo videos. Why now: Kodiak proved driverless trucks work commercially; the next wave of physical AI companies needs an independent testing layer before they can sell—similar to how crash-test ratings enabled auto insurance markets.</li>
+</ol>
+<ol>
+<li><b>CloneMarket</b>: Doctors are already earning $500/hr training AI replicas, but there&#x27;s no marketplace that matches pharma/consulting firms with verified expert clones across specialties and ensures IP/licensing terms are clean. Buyers are market research firms and clinical consultancies needing specialist insight at scale. Why now: The interview-to-clone pipeline exists today as a gig arrangement; the opportunity is to productize it into a licensed knowledge base with revenue sharing, compliance guardrails, and specialty depth—turning individual side income into an institutional data asset.</li>
+</ol></div>
+      </div>
+    </section>
+
+    <section id="verdict">
+      <h2><span class="idx">06</span> What we are doing with it</h2>
+      <p>Nothing changes in the daily digest yet: Claude still writes the Big picture, and Ollama's 9B model writes the sections. What this shows is that Strata with the 35B model is a better fit than Ollama for the heavy fallback step, both faster and deeper, once we decide how to share the 8&nbsp;GB GPU between the two (only one model fits at a time).</p>
+      <div class="note"><b>Limits.</b> One digest, three runs per engine, and one judge (Claude), whose flagged claims we did not check one by one. The models differ in size and quantisation as well as engine. Strata's output is not deterministic at temperature 0.6, and its engine is a prebuilt binary we cannot audit.</div>
+      <p class="muted small">Method and raw results are in the <a href="../strata-vs-llamacpp/">previous post</a> and the lab repository.</p>
+    </section>
+  </main>
+
+  <footer><span>© <span id="yr"></span> Adit Soni</span><span class="muted">GG · hand-built HTML on GitHub Pages</span></footer>
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
