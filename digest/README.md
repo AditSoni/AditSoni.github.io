@@ -5,6 +5,7 @@ AI, tech, money, jobs and startup ideas. Newest first.
 
 ## December 2026
 
+- [Sun 20 Dec](2026/12/2026-12-20.md)
 - [Tue 15 Dec](2026/12/2026-12-15.md)
 - [Mon 14 Dec](2026/12/2026-12-14.md)
 - [Fri 11 Dec](2026/12/2026-12-11.md)
